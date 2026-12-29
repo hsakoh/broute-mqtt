@@ -124,9 +124,15 @@ namespace SkstackIpDotNet.Commands.BP35C0
         {
             get { return Encoding.ASCII.GetBytes($"{(Char)Arg.ScanMode} {BytesConvert.ToHexString(BitConverter.GetBytes(Arg.ChannelMask))} {Arg.Duration} {(char)Arg.Side} "); }
         }
+        /// <summary>
+        /// 実際にスキャンされるチャンネル(33～60の28チャンネル)のマスク
+        /// </summary>
+        private const uint ScannableChannelMask = 0x0FFFFFFF;
+
+        //計算上のスキャン時間より完了が遅い機器があるため、2倍に見積もったうえで3秒の余裕を加える
         internal override int Timeout => Arg.TimeoutMilliseconds is int timeout and > 0
             ? timeout
-            : (int)(Math.Pow(2, Arg.Duration) + 1) * 10 * Math.Max(1, BitOperations.PopCount(Arg.ChannelMask)) + 3000;
+            : (int)(Math.Pow(2, Arg.Duration) + 1) * 10 * Math.Max(1, BitOperations.PopCount(Arg.ChannelMask & ScannableChannelMask)) * 2 + 3000;
 
         public class SKScanResponse
         {
