@@ -100,7 +100,7 @@ namespace SkstackIpDotNet
             list.RemoveAt(list.Count - 1);
             foreach (var data in list)
             {
-                _logger.LogTrace("<<{data}", data);
+                _logger.LogTrace("<<{data}", CommandLogMask.Mask(data));
                 //1行をイベント処理へ
                 OnSerialReceived?.Invoke(this, data);
                 if (data.StartsWith("EVENT"))
@@ -154,7 +154,7 @@ namespace SkstackIpDotNet
             {
                 //コマンド書き込み
                 var commandBytes = command.GetCommandWithArgument();
-                _logger.LogTrace(">>{Command}", command.GetCommandLogString());
+                _logger.LogTrace(">>{Command}", CommandLogMask.Mask(command.GetCommandLogString()));
                 await serialPort.BaseStream.WriteAsync(commandBytes);
 
                 //タイムアウト or コンプリート
@@ -162,7 +162,7 @@ namespace SkstackIpDotNet
                 {
                     if (command.HasEchoback)
                     {
-                        _logger.LogTrace("<<ECHO:{Command}", command.EchobackCommand);
+                        _logger.LogTrace("<<ECHO:{Command}", CommandLogMask.Mask(command.EchobackCommand));
                     }
                     return taskCompletionSource.Task.Result;
                 }
@@ -170,7 +170,7 @@ namespace SkstackIpDotNet
                 {
                     if (command.HasEchoback)
                     {
-                        _logger.LogTrace("<<ECHO:{Command}", command.EchobackCommand);
+                        _logger.LogTrace("<<ECHO:{Command}", CommandLogMask.Mask(command.EchobackCommand));
                     }
                     throw new TimeoutException("Timeout has expired");
                 }
