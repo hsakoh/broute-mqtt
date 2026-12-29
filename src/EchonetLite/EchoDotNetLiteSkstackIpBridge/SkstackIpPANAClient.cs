@@ -97,14 +97,14 @@ namespace EchoDotNetLiteSkstackIpBridge
             await SKDevice.SKSetRBIDAsync(bRouteId);
         }
 
-        public async Task<(bool result, EPANDESC)> ScanAsync(string expectedPairId = null)
+        public async Task<(bool result, EPANDESC)> ScanAsync(string expectedPairId = null, int? scanTimeoutMilliseconds = null)
         {
             _logger.LogInformation($"スキャン開始");
             SkstackIpDotNet.Responses.EPANDESC pan = null;
             for (byte duration = 4; duration < 8; duration++)
             {
                 _logger.LogDebug("スキャン時間:{duration}", duration);
-                var scanResult = await SKDevice.SKScanActiveExAsync(0xFFFFFFFF, duration);
+                var scanResult = await SKDevice.SKScanActiveExAsync(0xFFFFFFFF, duration, scanTimeoutMilliseconds);
 
                 //PairingID(BルートID下8桁)の指定がある場合、一致するPANのみ採用する
                 var candidates = expectedPairId == null

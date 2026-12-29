@@ -32,7 +32,7 @@ namespace SkstackIpDotNet
         //Task<OKorFAIL> SKRmDevAsync(string target);
         //Task<OKorFAIL> SKSaveAsync();
         //Task<IEnumerable<EPANDESC>> SKScanActiveAsync(uint channelMask, byte duration);
-        Task<IEnumerable<EPANDESC>> SKScanActiveExAsync(uint channelMask, byte duration);
+        Task<IEnumerable<EPANDESC>> SKScanActiveExAsync(uint channelMask, byte duration, int? timeoutMilliseconds = null);
         //Task<EEDSCAN> SKScanEdAsync(uint channelMask, byte duration);
         //Task<OKorFAIL> SKSecAsync(string mode, string ipaddr, string macaddr);
         //Task<OKorFAIL> SKSendAsync(string handle, byte[] data);

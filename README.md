@@ -145,6 +145,7 @@ Enhanced HAN」※2 対応のものは<br>コマンドの引数や使い方が�
 |BRoute:ForcePANScan|`false`|PANスキャンを起動時に強制する場合、`true`を指定します<br>`false`の場合、過去の接続時のPANを参照する為、再起動時等で再接続が早くなります|
 |BRoute:PanDescSavePath|`/data/EPANDESC.json`|PANの情報を保存する先を指定します|
 |BRoute:InstantaneousValueInterval|`00:01:10`|瞬時値の周期的な取得間隔を指定します<br>複数モードでは巡回の開始間隔として扱われます<br>TimeSpan(`HH:mm:ss`)形式で記述します|
+|BRoute:PanScanTimeout|`00:00:00`|PANスキャン(SKSCAN)の完了待ちタイムアウトを指定します<br>`00:00:00`の場合(空文字・未指定も同じ)、スキャン対象のチャンネル数とスキャン時間から求めた時間に3秒を加えた値になります(約8〜44秒)<br>スキャンの完了が遅くタイムアウトする機器では、`00:01:00`のように44秒より長い値を指定してください<br>1回のPANスキャンでは、スキャン時間を延ばしながらSKSCANを最大4回実行し、指定値はそのすべてに適用されます<br>TimeSpan(`HH:mm:ss`)形式で記述します|
 |BRoute:PanScanMaxRetryAttempts|`3`|PANスキャンの最大再試行回数を指定します|
 |BRoute:PanScanRetryDelay|`00:01:00`|PANスキャンの再試行間隔を指定します<br>TimeSpan(`HH:mm:ss`)形式で記述します|
 |BRoute:PanaConnectTimeout|`00:01:00`|PANA接続のタイムアウトを指定します<br>TimeSpan(`HH:mm:ss`)形式で記述します|

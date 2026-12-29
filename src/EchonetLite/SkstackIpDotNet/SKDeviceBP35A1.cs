@@ -415,14 +415,19 @@ namespace SkstackIpDotNet
         /// 0.01 sec * (2^DURATION + 1)
         /// 値域：0-14
         /// </param>
+        /// <param name="timeoutMilliseconds">
+        /// 完了待ちタイムアウト(ミリ秒)
+        /// 未指定または 0 以下の場合は、channelMask と duration から計算します。
+        /// </param>
         /// <returns>IEnumerable EPANDESC</returns>
-        public async Task<IEnumerable<EPANDESC>> SKScanActiveExAsync(uint channelMask, byte duration)
+        public async Task<IEnumerable<EPANDESC>> SKScanActiveExAsync(uint channelMask, byte duration, int? timeoutMilliseconds = null)
         {
             var resp = await ExecuteSKCommandAsync(new SKScanCommand(new SKScanCommand.Input()
             {
                 ScanMode = ScanMode.ActiveScanWithIE,
                 ChannelMask = channelMask,
                 Duration = duration,
+                TimeoutMilliseconds = timeoutMilliseconds,
             }));
             return resp.epandescs;
         }

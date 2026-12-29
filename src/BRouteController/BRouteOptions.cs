@@ -37,6 +37,18 @@ public class BRouteOptions
 
     public TimeSpan InstantaneousValueInterval { get; set; } = TimeSpan.FromMinutes(5);
 
+    /// <summary>
+    /// SKSCAN 1回あたりの完了待ちタイムアウト。未指定または 0 以下の場合はスキャン条件から自動計算する。
+    /// 設定値が空文字でもバインドエラーにならないよう Nullable とする
+    /// </summary>
+    public TimeSpan? PanScanTimeout { get; set; }
+
+    /// <summary>
+    /// PanScanTimeout をミリ秒で返す。自動計算の場合は null
+    /// </summary>
+    public int? ResolvePanScanTimeoutMilliseconds()
+        => PanScanTimeout is { } timeout && timeout > TimeSpan.Zero ? (int)timeout.TotalMilliseconds : null;
+
     public int PanScanMaxRetryAttempts { get; set; } = 3;
     public TimeSpan PanScanRetryDelay { get; set; } = TimeSpan.FromSeconds(60);
 

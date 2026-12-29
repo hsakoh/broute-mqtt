@@ -369,7 +369,7 @@ public class BRouteControllerService : IDisposable
         EPANDESC? epandesc = null;
         for (var count = 0; count <= options.PanScanMaxRetryAttempts; count++)
         {
-            var (scanResult, found) = await _skStackClient.ScanAsync(state.PairId);
+            var (scanResult, found) = await _skStackClient.ScanAsync(state.PairId, options.ResolvePanScanTimeoutMilliseconds());
             if (scanResult)
             {
                 epandesc = found;
@@ -675,7 +675,7 @@ public class BRouteControllerService : IDisposable
         {
             for (var count = 0; count <= _optionsMonitor.CurrentValue.PanScanMaxRetryAttempts; count++)
             {
-                (var scanResult, epandesc) = await _skStackClient.ScanAsync();
+                (var scanResult, epandesc) = await _skStackClient.ScanAsync(scanTimeoutMilliseconds: _optionsMonitor.CurrentValue.ResolvePanScanTimeoutMilliseconds());
                 if (scanResult)
                 {
                     _logger.LogInformation("PANスキャン{count}", count + 1);
