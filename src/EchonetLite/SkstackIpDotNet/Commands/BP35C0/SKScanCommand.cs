@@ -2,6 +2,7 @@
 using SkstackIpDotNet.Responses;
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -107,6 +108,11 @@ namespace SkstackIpDotNet.Commands.BP35C0
             /// </summary>
             public byte Duration { get; set; }
             /// <summary>
+            /// 完了待ちタイムアウト(ミリ秒)を明示する場合に指定します。
+            /// 未指定または 0 以下の場合は、ChannelMask と Duration から計算します。
+            /// </summary>
+            public int? TimeoutMilliseconds { get; set; }
+            /// <summary>
             /// 指定した MAC 面側で送信します。 0: B 面（B ルート側）へ送信 1: HAN 面（HAN 側）へ送信
             /// </summary>
             public Side Side { get; set; } = Side.SideB;
@@ -118,7 +124,9 @@ namespace SkstackIpDotNet.Commands.BP35C0
         {
             get { return Encoding.ASCII.GetBytes($"{(Char)Arg.ScanMode} {BytesConvert.ToHexString(BitConverter.GetBytes(Arg.ChannelMask))} {Arg.Duration} {(char)Arg.Side} "); }
         }
-        internal override int Timeout => (int)(Math.Pow(2, Arg.Duration) + 1) * 10 * (60 - 33) + 3000;
+        internal override int Timeout => Arg.TimeoutMilliseconds is int timeout and > 0
+            ? timeout
+            : (int)(Math.Pow(2, Arg.Duration) + 1) * 10 * Math.Max(1, BitOperations.PopCount(Arg.ChannelMask)) + 3000;
 
         public class SKScanResponse
         {
