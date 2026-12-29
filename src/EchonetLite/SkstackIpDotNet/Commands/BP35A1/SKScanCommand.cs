@@ -39,18 +39,23 @@ namespace SkstackIpDotNet.Commands.BP35A1
             {
                 throw new Exception($"Command Fail {eventRow}");
             }
-            else if (eventRow.StartsWith("EVENT"))//0x1F or 0x22
+            else if (eventRow.StartsWith("EVENT"))
             {
-                response.@event = new EVENT(eventRow, false);
-                //EVENTより後にEPANDESCが来ることがあるので、1秒後に終わらせる
-                Task.Delay(500).ContinueWith((t) =>
+                var receivedEvent = new EVENT(eventRow, false);
+                //完了通知は、EDスキャンが0x1F、アクティブスキャンが0x22
+                //0x20(ビーコン受信)など、スキャンの途中に届くほかのイベントでは終わらせない
+                if (receivedEvent.Num == (Arg.ScanMode == ScanMode.EdScan ? "1F" : "22"))
                 {
-                    if (isResponseCommandEndReceived)
+                    response.@event = receivedEvent;
+                    //EVENTより後にEEDSCANが来るので、0.5秒後に終わらせる
+                    Task.Delay(500).ContinueWith((t) =>
                     {
-                        TaskCompletionSource.TrySetResult(response);
-                    }
-                });
-
+                        if (isResponseCommandEndReceived)
+                        {
+                            TaskCompletionSource.TrySetResult(response);
+                        }
+                    });
+                }
             }
             else if (eventRow.StartsWith("EEDSCAN"))
             {
