@@ -81,6 +81,8 @@ public class BRouteControllerService : IDisposable
         /// <summary>BルートID下8桁(=拡張ビーコンの Pairing ID)</summary>
         public required string PairId { get; init; }
         public required string PanCachePath { get; init; }
+        /// <summary>この起動中にPANスキャンで発見済みか(ForcePANScan はメーターごとに起動後の初回だけ有効)</summary>
+        public bool PanScanned { get; set; }
         public bool DiscoveryCompleted { get; set; }
         public string? Serial { get; set; }
         public int ConsecutiveFailures { get; set; }
@@ -357,7 +359,7 @@ public class BRouteControllerService : IDisposable
     private async Task<(EPANDESC epandesc, bool fromCache)> ScanPanMultiAsync(MeterVisitState state, CancellationToken ct)
     {
         var options = _optionsMonitor.CurrentValue;
-        if (!options.ForcePANScan && File.Exists(state.PanCachePath))
+        if ((!options.ForcePANScan || state.PanScanned) && File.Exists(state.PanCachePath))
         {
             var cached = JsonConvert.DeserializeObject<EPANDESC>(await File.ReadAllTextAsync(state.PanCachePath, ct));
             if (cached != null)
@@ -387,6 +389,7 @@ public class BRouteControllerService : IDisposable
         {
             throw new PanNotFoundException($"PANスキャン リトライオーバー(PairingID:{state.PairId})");
         }
+        state.PanScanned = true;
         Directory.CreateDirectory(Path.GetDirectoryName(state.PanCachePath)!);
         await File.WriteAllTextAsync(state.PanCachePath,
             JsonConvert.SerializeObject(epandesc, Formatting.Indented), Encoding.UTF8, ct);

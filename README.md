@@ -142,7 +142,7 @@ Enhanced HAN」※2 対応のものは<br>コマンドの引数や使い方が�
 |BRoute:Meters|`[]`|複数モードで巡回するメーターの認証情報リストを指定します<br>`- Id: xxxx`<br>`  Pw: yyyy`<br>の配列で記述します<br>`BRoute:Id`/`Pw` が設定されている場合は無視されます(単体モード優先)|
 |BRoute:SerialPort|`/dev/ttyUSB0`|HAOSで識別される<br>Wi-SUN USBスティックのシリアルポートを指定します|
 |BRoute:UseBP35C0Commands |`false`|使用するコマンド体系を切り替えます。SKSTACK-IP(Single-hop Edition)(RL7023 Stick-D/IPS,ROHM BP35A1等)の場合、`False`<br>RL7023 Stick-D/DSS,RS-WSUHA-P、ROHM BP35C2等の場合、`true`(**実験的**)<br>※BP35C2(RS-WSUHA-P等)は事前に`WOPT 01`の設定が必要です。[前提条件](#前提条件)を参照してください|
-|BRoute:ForcePANScan|`false`|PANスキャンを起動時に強制する場合、`true`を指定します<br>`false`の場合、過去の接続時のPANを参照する為、再起動時等で再接続が早くなります|
+|BRoute:ForcePANScan|`false`|PANスキャンを起動時に強制する場合、`true`を指定します<br>`false`の場合、過去の接続時のPANを参照する為、再起動時等で再接続が早くなります<br>複数モードでは、メーターごとに起動後の初回だけスキャンします|
 |BRoute:PanDescSavePath|`/data/EPANDESC.json`|PANの情報を保存する先を指定します|
 |BRoute:InstantaneousValueInterval|`00:01:10`|瞬時値の周期的な取得間隔を指定します<br>複数モードでは巡回の開始間隔として扱われます<br>TimeSpan(`HH:mm:ss`)形式で記述します|
 |BRoute:PanScanTimeout|`00:00:00`|PANスキャン(SKSCAN)の完了待ちタイムアウトを指定します<br>`00:00:00`の場合(空文字・未指定も同じ)、スキャン対象のチャンネル数とスキャン時間から求めた時間の2倍に、3秒を加えた値になります(約13〜75秒)<br>スキャンの完了が遅くタイムアウトする機器では、`00:01:30`のように75秒より長い値を指定してください<br>1回のPANスキャンでは、スキャン時間を延ばしながらSKSCANを最大4回実行し、指定値はそのすべてに適用されます<br>TimeSpan(`HH:mm:ss`)形式で記述します|
