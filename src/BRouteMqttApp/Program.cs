@@ -16,6 +16,9 @@ public class Program
                 var config = context.Configuration.Get<CommonOptions>();
                 loggingBuilder
                 .AddFilter(string.Empty, config!.LogLevel)
+                //HttpClientFactoryの定期的な後始末のログ(Debug)は、LogLevelがTrace/Debugでも出力しない
+                .AddFilter("Microsoft.Extensions.Http.DefaultHttpClientFactory",
+                    config.LogLevel > LogLevel.Information ? config.LogLevel : LogLevel.Information)
                 .AddSimpleConsole(options =>
                 {
                     options.IncludeScopes = true;
