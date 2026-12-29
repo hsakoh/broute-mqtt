@@ -30,6 +30,11 @@ namespace SkstackIpDotNet.Commands.BP35C0
         public override void ReceiveHandler(object sendor, string eventRow)
         {
             base.ReceiveHandler(sendor, eventRow);
+            if (isEPANDESCReceiveStart && !eventRow.StartsWith(' '))
+            {
+                //EPANDESCの内容は字下げされた行だけなので、それ以外の行を受信したら終わらせる
+                isEPANDESCReceiveStart = false;
+            }
             if (eventRow.StartsWith("OK"))
             {
                 isResponseCommandEndReceived = true;
@@ -71,16 +76,18 @@ namespace SkstackIpDotNet.Commands.BP35C0
             else if (isEPANDESCReceiveStart)
             {
                 eventBufferEPANDESC.Add(eventRow);
-                if (eventBufferEPANDESC.Count == 7 && Arg.ScanMode == ScanMode.ActiveScanWithIE)
+                if (eventBufferEPANDESC.Count == 7)
                 {
+                    //PairIDの行は無いことがあるので、Sideの行まで受信した時点で追加する
                     response.epandescs.Add(new EPANDESC(string.Join("\r\n", eventBufferEPANDESC), true));
-                    eventBufferEPANDESC.Clear();
-                    isEPANDESCReceiveStart = false;
                 }
-                if (eventBufferEPANDESC.Count == 6 && Arg.ScanMode == ScanMode.ActiveScanWithoutIE)
+                else if (eventBufferEPANDESC.Count == 8)
                 {
-                    response.epandescs.Add(new EPANDESC(string.Join("\r\n", eventBufferEPANDESC), true));
-                    eventBufferEPANDESC.Clear();
+                    if (eventRow.TrimStart().StartsWith("PairID:", StringComparison.Ordinal))
+                    {
+                        //PairIDの行を受信したので、PairIDありの内容に置き換える
+                        response.epandescs[^1] = new EPANDESC(string.Join("\r\n", eventBufferEPANDESC), true);
+                    }
                     isEPANDESCReceiveStart = false;
                 }
             }
